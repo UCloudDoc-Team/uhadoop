@@ -27,7 +27,20 @@
 * 开发指南
     * [集群访问](/uhadoop/developer/access)
     * [服务WebUI接入指南](/uhadoop/developer/webui)
-    * [Hadoop开发指南](/uhadoop/developer/hadoopdev)
+    * HDFS
+        * [HDFS概述](/uhadoop/developer/hdfs/overview)
+        * [基础使用](/uhadoop/developer/hdfs/basic)
+        * [高阶使用](/uhadoop/developer/hdfs/advanced)
+        * [开发指南](/uhadoop/developer/hdfs/develop)
+        * [最佳实践](/uhadoop/developer/hdfs/best-practices)
+        * [常见问题](/uhadoop/developer/hdfs/faq)
+    * YARN
+        * [YARN概述](/uhadoop/developer/yarn/overview)
+        * [YARN资源配置](/uhadoop/developer/yarn/resources)
+        * [YARN队列管理](/uhadoop/developer/yarn/queues)
+        * [YARN调度器](/uhadoop/developer/yarn/scheduler)
+        * [YARN高可用特性使用指南](/uhadoop/developer/yarn/ha)
+        * [常见问题](/uhadoop/developer/yarn/faq)
     * [Hive开发指南](/uhadoop/developer/hivedev)
     * [Sentry使用指南](/uhadoop/developer/sentrydev)
     * [HBase开发指南](/uhadoop/developer/hbasedev)

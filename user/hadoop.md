@@ -7,15 +7,14 @@
 由于在UHadoop中Master配置是HA的，故NameNode也有2个，同一时刻一个节点为Active，另一个为Standby,一般内存跑高或者网络波动都可能会导致主从切换，不建议客户端使用Master节点IP访问HDFS数据。
 
 正确使用方法：
-如果所在机器已经部署好UHadoop客户端（部署方法请参考[hadoopdev\#在UHost上安装Hadoop客户端](uhadoop/developer/hadoopdev#在UHost上安装Hadoop客户端)），可直接通过hadoop
+如果所在机器已经部署好UHadoop客户端（部署方法请参考[集群访问](/uhadoop/developer/access)），可直接通过hadoop
 fs -ls / 或者hadoop fs -ls hdfs://Ucluster/访问
 
 如果是客户端代码，可以将集群/home/hadoop/conf/hdfs-site.xml和/home/hadoop/conf/core-site.xml拷贝到本地程序中，通过conf.addResource加载2个文件，即可通过hdfs://Ucluster/访问HDFS数据
 
 ## 为什么HDFS实际可用空间比配置的小？
 
-core节点由于要启动node-manager 服务，会存一部分本地数据。所以，会用到额外的空间。core1节点会被zookeeper和
-jornal-node占用一部分空间。所以，会更少一点。标准是配置90%空间给HDFS。
+HDFS 不会固定按磁盘容量的 90% 分配空间。DataNode 的 `Configured Capacity` 等于 `dfs.datanode.data.dir` 所在磁盘容量减去 `dfs.datanode.du.reserved`。节点上的 `/data` 还存放 NodeManager 的本地目录、Core1 的 ZooKeeper 和 JournalNode 数据，文件系统本身也有保留空间，因此 `hdfs dfsadmin -report` 中的 `DFS Remaining` 会小于 `Configured Capacity`。可以在节点上用 `df -h /data`、`hdfs getconf -confKey dfs.datanode.du.reserved` 和 `hdfs dfsadmin -report` 确认实际值，详细说明见 [HDFS 常见问题](/uhadoop/developer/hdfs/faq)。
 
 ## 为什么/home/hadoop/etc/hadoop/slaves没有指定其他节点IP，只配置了localhost？
 
@@ -116,19 +115,12 @@ Scheduler：规整化因子通过参数yarn.scheduler.increment-allocation-mb和
 
 > threshold是判断集群是否平衡的目标参数。默认值为10。表示当集群中所有core节点的可用磁盘容量百分比的差距小于10时，退出数据均衡。
 
-因为在数据均衡的同时，也会有数据写入，可以在/home/hadoop/conf/hdfs-site.xml中修改数据均衡时可以占用的带宽：
-
-``` xml
-<property> 
-<name>dfs.balance.bandwidthPerSec</name> 
-<value>10485760</value>
-</property>
-```
-
-这面是设置传输速率为20M/S。
+当前集群 `/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 配置为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
 
 > 注意：
-  该值如果设置过大，可能会影响正常的hdfs读写和yarn任务执行。
+  该值如果设置过大，可能会影响正常的 hdfs 读写和 yarn 任务执行。
+
+数据均衡的阈值、命令行参数、退出条件和并发度调优见[HDFS 高阶使用](/uhadoop/developer/hdfs/advanced)。
 
 ## hdfs读数据响应慢怎么办？
 

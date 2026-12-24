@@ -6,7 +6,11 @@
 
 ResourceManager 部署在 master1 和 master2 上，组成高可用集群。同一时刻只有一个 ResourceManager 处于 Active 状态，另一个处于 Standby 状态。ResourceManager 通过 ZooKeeper 完成自动主备切换。
 
-可以通过 master1 或 master2 的 23188 端口 Web UI 查看当前 Active ResourceManager，访问方式见[服务WebUI接入指南](/uhadoop/developer/webui)。
+可以通过 master1 或 master2 的 23188 端口 Web UI 查看当前 Active ResourceManager，访问方式见[服务WebUI接入指南](/uhadoop/developer/webui)。在 Master 或 Client 节点执行以下命令查看两个 ResourceManager 的主备状态。
+
+```bash
+yarn rmadmin -getAllServiceState
+```
 
 ## 客户端自动切换
 
@@ -33,7 +37,6 @@ Core 和 Task 节点的规格调整、添加、删除通过控制台节点操作
 
 - [YARN概述](/uhadoop/developer/yarn/overview)介绍基本概念和常用操作。
 - [YARN资源配置](/uhadoop/developer/yarn/resources)介绍资源分配、规整化和参数修改。
-- [YARN队列管理](/uhadoop/developer/yarn/queues)介绍队列创建、修改和删除。
 - [YARN调度器](/uhadoop/developer/yarn/scheduler)介绍调度器类型和规整化因子。
 - [YARN常见问题](/uhadoop/developer/yarn/faq)汇总常见问题。
 - [服务管理](/uhadoop/guide/service/index)和[节点操作](/uhadoop/guide/node/operation)提供控制台操作入口。

@@ -58,14 +58,14 @@ FIFO 和 Capacity Scheduler 的规整化因子等于最小可申请资源量，�
 
 ## 应用长时间处于 ACCEPTED 状态
 
-ACCEPTED 表示应用在等待资源。执行 `yarn application -list -appStates ALL` 查看应用状态，执行 `yarn node -list` 查看 NodeManager，执行 `yarn queue -status <队列名>` 查看队列状态，队列名称以控制台为准。重点检查以下项目。
+ACCEPTED 表示应用在等待资源。执行 `yarn application -list -appStates ALL` 查看应用状态，执行 `yarn node -list` 查看 NodeManager。重点检查以下项目。
 
-- 目标队列的资源和最大容量是否已占满，或应用提交到了资源不足的队列。
+- 集群资源是否已被其他应用占满，或单个应用占用资源过多。
 - 所有 NodeManager 是否均为 RUNNING，节点的可用内存和 vCore 是否足够。
-- 单个容器申请量是否超过 `yarn.scheduler.maximum-allocation-mb` 或队列上限。
+- 单个容器申请量是否超过 `yarn.scheduler.maximum-allocation-mb`。
 - 申请资源是否经过规整化后被放大，例如申请 1500 MB 内存实际需要 2048 MB。
 
-资源不足时等待运行中的任务释放资源，或降低单个容器的资源申请量。需要调整队列资源时在控制台队列管理页面操作，修改影响见[YARN队列管理](/uhadoop/developer/yarn/queues)。
+资源不足时等待运行中的任务释放资源，或降低单个容器的资源申请量。需要调整资源参数时按[YARN资源配置](/uhadoop/developer/yarn/resources)处理。
 
 ## 任务容器因内存超限被终止
 
@@ -73,13 +73,12 @@ YARN 日志中出现 `running beyond physical memory limits` 时，表示容器�
 
 - MapReduce 或 Hive 任务：提高 `mapreduce.map.memory.mb`、`mapreduce.reduce.memory.mb` 及对应的 Java 堆内存，配置示例见[Hive 常见问题](/uhadoop/developer/hive/faq)。
 - Spark 任务：提高 `--executor-memory`，必要时增加 `spark.executor.memoryOverhead`，同时检查数据倾斜和并行度，见[Spark 常见问题](/uhadoop/developer/spark/faq)。
-- 调整后确认容器实际申请值和节点可用资源，避免申请量超过节点或队列上限。
+- 调整后确认容器实际申请值和节点可用资源，避免申请量超过节点可用资源或 `yarn.scheduler.maximum-allocation-mb`。
 
 ## 相关页面
 
 - [YARN概述](/uhadoop/developer/yarn/overview)介绍基本概念和常用操作。
 - [YARN资源配置](/uhadoop/developer/yarn/resources)介绍资源分配、规整化和参数修改。
-- [YARN队列管理](/uhadoop/developer/yarn/queues)介绍队列创建、修改和删除。
 - [YARN调度器](/uhadoop/developer/yarn/scheduler)介绍调度器类型和规整化因子。
 - [YARN高可用特性使用指南](/uhadoop/developer/yarn/ha)介绍 ResourceManager HA 和服务重启。
 - [Hadoop FAQ](/uhadoop/user/hadoop)和[集群使用](/uhadoop/user/general)提供用户侧问题汇总。

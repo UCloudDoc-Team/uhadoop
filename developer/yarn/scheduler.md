@@ -17,15 +17,14 @@ FIFO 和 Capacity Scheduler 使用最小可申请资源量作为规整化因子�
 
 应用程序申请的资源量不是规整化因子的整数倍时，YARN 将其调整为最小的整数倍，计算公式为 `ceil(a / b) * b`。`a` 是应用程序申请的资源量，`b` 是规整化因子。资源分配范围和示例见[YARN资源配置](/uhadoop/developer/yarn/resources)。
 
-## 队列与调度
+## 调度器配置
 
-YARN 队列在控制台管理，入口和操作见[YARN队列管理](/uhadoop/developer/yarn/queues)。调度器参数在 `yarn-site.xml` 中配置，通过控制台**服务管理** > **参数配置**修改并重启 YARN 服务后生效，操作见[服务管理](/uhadoop/guide/service/index)。
+调度器参数在 `yarn-site.xml` 中配置，通过控制台**服务管理** > **参数配置**修改并重启 YARN 服务后生效，操作见[服务管理](/uhadoop/guide/service/index)。`yarn.resourcemanager.scheduler.class` 指定调度器，Fair Scheduler 下可以通过 `yarn.scheduler.increment-allocation-mb` 和 `yarn.scheduler.increment-allocation-vcores` 调整规整化因子。
 
 ## 相关页面
 
 - [YARN概述](/uhadoop/developer/yarn/overview)介绍基本概念和常用操作。
 - [YARN资源配置](/uhadoop/developer/yarn/resources)介绍资源分配、规整化和参数修改。
-- [YARN队列管理](/uhadoop/developer/yarn/queues)介绍队列创建、修改和删除。
 - [YARN高可用特性使用指南](/uhadoop/developer/yarn/ha)介绍 ResourceManager HA 和服务重启。
 - [YARN常见问题](/uhadoop/developer/yarn/faq)汇总常见问题。
 - [服务管理](/uhadoop/guide/service/index)介绍控制台参数配置和重启服务。

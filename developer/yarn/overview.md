@@ -10,7 +10,7 @@ YARN 是 UHadoop 集群的资源管理和作业调度组件，负责管理集群
 - Container：YARN 分配的资源单元，包含内存和 vCore 等资源。
 - YARN Client：负责向 ResourceManager 提交应用程序。
 
-UHadoop 集群默认使用 Fair Scheduler，实际以 `yarn-site.xml` 中的 `yarn.resourcemanager.scheduler.class` 为准。调度器说明见[YARN调度器](/uhadoop/developer/yarn/scheduler)，队列管理见[YARN队列管理](/uhadoop/developer/yarn/queues)。
+UHadoop 集群默认使用 Fair Scheduler，实际以 `yarn-site.xml` 中的 `yarn.resourcemanager.scheduler.class` 为准。调度器说明见[YARN调度器](/uhadoop/developer/yarn/scheduler)。
 
 ## 访问与常用操作
 
@@ -26,7 +26,6 @@ ResourceManager Web UI 通过 master1 或 master2 的 23188 端口访问，完�
 ## 相关页面
 
 - [YARN资源配置](/uhadoop/developer/yarn/resources)介绍资源分配、规整化和参数修改。
-- [YARN队列管理](/uhadoop/developer/yarn/queues)介绍队列创建、修改和删除。
 - [YARN调度器](/uhadoop/developer/yarn/scheduler)介绍调度器类型和规整化因子。
 - [YARN高可用特性使用指南](/uhadoop/developer/yarn/ha)介绍 ResourceManager HA 和服务重启。
 - [YARN常见问题](/uhadoop/developer/yarn/faq)汇总常见问题和日志保留设置。

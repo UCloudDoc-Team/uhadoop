@@ -37,7 +37,6 @@
     * YARN
         * [YARN概述](/uhadoop/developer/yarn/overview)
         * [YARN资源配置](/uhadoop/developer/yarn/resources)
-        * [YARN队列管理](/uhadoop/developer/yarn/queues)
         * [YARN调度器](/uhadoop/developer/yarn/scheduler)
         * [YARN高可用特性使用指南](/uhadoop/developer/yarn/ha)
         * [常见问题](/uhadoop/developer/yarn/faq)

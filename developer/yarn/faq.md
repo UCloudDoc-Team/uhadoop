@@ -21,7 +21,7 @@ YARN 内置资源规整化算法，规定了最小可申请资源量、最大可
 | `yarn.scheduler.maximum-allocation-mb` | 最大可申请内存量 |
 | `yarn.scheduler.maximum-allocation-vcores` | 最大可申请 CPU 数 |
 
-FIFO 和 Capacity Scheduler 的规整化因子等于最小可申请资源量，不能单独配置。Fair Scheduler 的规整化因子由 `yarn.scheduler.increment-allocation-mb` 和 `yarn.scheduler.increment-allocation-vcores` 设置，默认值分别为 1024 和 1。
+Fair Scheduler 的规整化因子由 `yarn.scheduler.increment-allocation-mb` 和 `yarn.scheduler.increment-allocation-vcores` 设置，默认值分别为 1024 和 1。
 
 例如最小可申请内存量为 1024 MB 时，申请 1500 MB 内存会得到 2048 MB。规整化因子为 512 时，申请 1500 MB 内存会得到 1536 MB。参数说明见[YARN资源配置](/uhadoop/developer/yarn/resources)和[YARN调度器](/uhadoop/developer/yarn/scheduler)。
 

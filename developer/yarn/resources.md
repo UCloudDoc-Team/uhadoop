@@ -1,6 +1,6 @@
 # YARN资源配置
 
-YARN 以内存和 vCore 为单位分配容器资源。应用程序提交时向 ResourceManager 申请资源，调度器按队列和资源规整化规则分配容器。
+YARN 以内存和 vCore 为单位分配容器资源。应用程序提交时向 ResourceManager 申请资源，调度器按资源规整化规则分配容器。
 
 ## 资源分配与规整化
 
@@ -17,7 +17,7 @@ NodeManager 管理每个节点可分配给 YARN 的资源，调度器管理单�
 
 应用程序申请的资源量小于最小分配值时，YARN 按最小分配值分配。申请量超过最大分配值时，申请失败并抛出异常。申请量在最小值和最大值之间时，YARN 按规整化因子向上取整到最近的整数倍。
 
-规整化因子取决于调度器。FIFO 和 Capacity Scheduler 使用最小分配值作为规整化因子，不能单独配置。Fair Scheduler 使用 `yarn.scheduler.increment-allocation-mb` 和 `yarn.scheduler.increment-allocation-vcores` 作为规整化因子，默认值分别为 1024 和 1。
+UHadoop 集群默认使用 Fair Scheduler，规整化因子由 `yarn.scheduler.increment-allocation-mb` 和 `yarn.scheduler.increment-allocation-vcores` 设置，默认值分别为 1024 和 1。
 
 规整化计算公式为 `ceil(a / b) * b`，其中 `a` 是应用程序申请的资源量，`b` 是规整化因子。例如最小分配内存为 1024 MB 时，申请 1500 MB 内存，规整化因子为 1024 时得到 2048 MB，规整化因子为 512 时得到 1536 MB。
 

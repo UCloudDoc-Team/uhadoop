@@ -12,7 +12,7 @@ UHadoop 的 Master 配置为 HA，NameNode 有两个，同一时刻一个为 Act
 
 ## HDFS 实际可用空间为什么比配置的小
 
-HDFS 不会固定按磁盘容量的 90% 分配空间。DataNode 的 `Configured Capacity` 等于 `dfs.datanode.data.dir` 所在磁盘容量减去 `dfs.datanode.du.reserved`。当前集群 Core 节点的 `/data` 数据盘约 197G，未额外配置 `dfs.datanode.du.reserved`（取值为 `0`），`hdfs dfsadmin -report` 中单节点 `Configured Capacity` 约为 196.62 GB，接近磁盘总容量。
+HDFS 不会固定按磁盘容量的 90% 分配空间。DataNode 的 `Configured Capacity` 等于 `dfs.datanode.data.dir` 所在磁盘容量减去 `dfs.datanode.du.reserved`。例如 Core 节点的 `/data` 数据盘约 197G，未额外配置 `dfs.datanode.du.reserved`（取值为 `0`）时，`hdfs dfsadmin -report` 中单节点 `Configured Capacity` 约为 196.62 GB，接近磁盘总容量。实际值以节点磁盘和 `hdfs-site.xml` 配置为准。
 
 节点上的 `/data` 还存放 NodeManager 的本地目录、Core1 的 ZooKeeper 和 JournalNode 数据，文件系统本身也有保留空间，因此 `hdfs dfsadmin -report` 中的 `DFS Remaining` 会小于 `Configured Capacity`。可以在节点上执行以下命令确认实际值：
 
@@ -25,7 +25,7 @@ hdfs dfsadmin -report
 
 ## 回收站占用大量空间且文件未正常清理，如何清理
 
-当前集群 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval`，查询值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期。当前 NameNode 日志显示 `Deletion interval = 7320 minutes, Emptier interval = 7320 minutes`，即实际每 5 天执行一次回收站检查。
+HDFS 回收站 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval` 时取值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期。NameNode 日志会显示 `Deletion interval = 7320 minutes, Emptier interval = 7320 minutes`，即实际每 5 天执行一次回收站检查。具体值以集群 `hdfs-site.xml` 为准。
 
 删除文件时先移动到 `/user/<用户名>/.Trash/Current/`；回收站清理线程运行时会清理超过保留时间的旧检查点，并把 `Current` 中的内容移动到以时间戳命名的检查点目录。因此文件通常保存约 5 到 10 天。可以通过 `fs.trash.interval` 修改保留时间，通过 `fs.trash.checkpoint.interval` 修改检查周期。修改方法和清理说明见[HDFS 最佳实践](/uhadoop/developer/hdfs/best-practices)。
 

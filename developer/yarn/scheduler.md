@@ -27,7 +27,7 @@ Capacity Scheduler 不使用 `yarn.scheduler.increment-allocation-mb` 和 `yarn.
 
 ## Capacity Scheduler（容量调度器）
 
-Capacity Scheduler 通过层次化队列管理资源，为队列提供容量保障，并允许队列在有空闲资源时使用超过自身容量的资源。当前集群默认使用 Fair Scheduler，启用 Capacity Scheduler 时需要修改调度器类并配置 `capacity-scheduler.xml`。
+Capacity Scheduler 通过层次化队列管理资源，为队列提供容量保障，并允许队列在有空闲资源时使用超过自身容量的资源。UHadoop 集群默认使用 Fair Scheduler，启用 Capacity Scheduler 时需要修改调度器类并配置 `capacity-scheduler.xml`。
 
 ### 基本概念
 

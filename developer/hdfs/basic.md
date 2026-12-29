@@ -41,7 +41,7 @@ hadoop fs -get /tmp/demo/local.txt ./local.txt
 
 `hadoop fs -rm -r /tmp/demo` 删除目录及其中内容。不带 `-skipTrash` 时，删除的文件会先移入回收站，回收站机制见[HDFS 最佳实践](/uhadoop/developer/hdfs/best-practices)。`hadoop fs -rm -skipTrash -r /tmp/demo` 直接删除目录，不进入回收站。
 
-`hadoop fs -setrep -w 2 /tmp/demo/local.txt` 将文件副本数设为 2。`-w` 等待副本数达到目标值后返回。集群默认副本数以 `dfs.replication` 配置为准，当前配置为 `2`。
+`hadoop fs -setrep -w 2 /tmp/demo/local.txt` 将文件副本数设为 2。`-w` 等待副本数达到目标值后返回。集群默认副本数以 `dfs.replication` 配置为准，可执行 `hdfs getconf -confKey dfs.replication` 查看。
 
 ## 常用示例
 

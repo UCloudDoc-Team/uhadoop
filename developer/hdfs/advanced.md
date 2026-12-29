@@ -55,9 +55,9 @@ bash /home/hadoop/sbin/stop-balancer.sh
 
 ### 均衡参数调优
 
-均衡带宽和并发度由 `hdfs-site.xml` 中的参数控制。当前集群实际配置如下。
+均衡带宽和并发度由 `hdfs-site.xml` 中的参数控制。常见配置如下，实际值以集群 `hdfs-site.xml` 为准。
 
-| 参数 | 当前配置值 | 说明 |
+| 参数 | 常见配置值 | 说明 |
 | --- | --- | --- |
 | `dfs.balance.bandwidthPerSec` | `100m` | 均衡带宽，约 100 MiB/s |
 | `dfs.datanode.balance.bandwidthPerSec` | `100m` | DataNode 参与均衡的带宽，约 100 MiB/s |
@@ -112,7 +112,7 @@ hdfs dfsadmin -disallowSnapshot /tmp/demo
 
 ## Quotas 配额
 
-HDFS 支持为目录设置名称配额和空间配额，当前集群可以使用以下命令设置、查看和清除配额。名称配额限制目录树中的目录和文件条目数量，设置配额的目录本身也计入数量；空间配额限制目录数据占用的空间，副本数计入空间配额。
+HDFS 支持为目录设置名称配额和空间配额，可以使用以下命令设置、查看和清除配额。名称配额限制目录树中的目录和文件条目数量，设置配额的目录本身也计入数量；空间配额限制目录数据占用的空间，副本数计入空间配额。
 
 ```bash
 hdfs dfsadmin -setQuota 100 /tmp/demo
@@ -159,7 +159,7 @@ uhadoop-******-master2:8020 standby
 
 修改单个文件的副本数使用 `hadoop fs -setrep -w 2 <path>`，命令用法见[HDFS 基础使用](/uhadoop/developer/hdfs/basic)。递归调整目录下所有文件时使用 `hdfs dfs -setrep -R -w 2 /data`，其中 `-R` 表示递归处理子目录，`-w` 表示等待副本复制完成后再返回。示例路径请替换为实际目录。
 
-集群默认副本数以 `dfs.replication` 配置为准，当前配置为 `2`。可以执行 `hdfs getconf -confKey dfs.replication` 查看。降低副本数会减少数据占用的空间，也会降低数据冗余。
+集群默认副本数以 `dfs.replication` 配置为准，可以执行 `hdfs getconf -confKey dfs.replication` 查看。降低副本数会减少数据占用的空间，也会降低数据冗余。
 
 ## 相关页面
 

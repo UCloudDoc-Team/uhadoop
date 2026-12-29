@@ -24,7 +24,7 @@ hbase的regionservers文件配置同理。
 
 ## Hadoop回收站占用大量空间，数据文件未正常清理，如何清理空间占用？
 
-当前集群 `fs.trash.interval=7320`，单位为分钟，约 5 天；`fs.trash.checkpoint.interval` 未显式配置，查询值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期，当前集群实际每 5 天检查一次。
+HDFS 回收站 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval` 时默认值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期，因此实际每 5 天检查一次。具体值以集群 `hdfs-site.xml` 为准。
 
 删除文件时先移动到 `/user/<用户名>/.Trash/Current/`；回收站清理线程运行时会清理超过保留时间的旧检查点，并把 `Current` 内容移动到时间戳检查点目录。因此文件通常保存约 5 到 10 天。
 
@@ -32,8 +32,8 @@ hbase的regionservers文件配置同理。
 
 | 参数 | 说明 |
 | --- | --- |
-| `fs.trash.interval` | 回收站文件保留时间，当前配置为 7320 分钟，约 5 天 |
-| `fs.trash.checkpoint.interval` | 回收站检查周期，当前未配置（值为 0）；为 0 或大于 `fs.trash.interval` 时实际使用 `fs.trash.interval` |
+| `fs.trash.interval` | 回收站文件保留时间，默认配置为 7320 分钟，约 5 天 |
+| `fs.trash.checkpoint.interval` | 回收站检查周期，未配置时默认值为 0；为 0 或大于 `fs.trash.interval` 时实际使用 `fs.trash.interval` |
 
 ## Hadoop lzo找不到Native的库？
 
@@ -114,7 +114,7 @@ bash /home/hadoop/.versions/umrAgent/script/balance.sh 50000000 10
 
 > 第一个参数为均衡带宽，单位为字节每秒，`50000000` 约等于 50 MB/s；第二个参数为阈值，单位为百分比，默认值为 10，表示当集群中所有 core 节点的可用磁盘容量百分比差距小于 10% 时退出数据均衡。
 
-当前集群 `/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 配置为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
+`/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 常见配置为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
 
 > 注意：
   该值如果设置过大，可能会影响正常的 hdfs 读写和 yarn 任务执行。

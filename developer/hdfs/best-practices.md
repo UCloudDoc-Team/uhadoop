@@ -8,7 +8,7 @@
 
 ## 配置回收站
 
-当前集群在 `hdfs-site.xml` 中配置了 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval`，查询值为 `0`。Hadoop 在 `fs.trash.checkpoint.interval` 为 `0` 或大于 `fs.trash.interval` 时使用 `fs.trash.interval` 作为实际检查周期，因此当前集群的实际检查周期为 7320 分钟，约 5 天。
+HDFS 回收站由 `hdfs-site.xml` 中的 `fs.trash.interval` 和 `fs.trash.checkpoint.interval` 控制。`fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval` 时取值为 `0`。Hadoop 在 `fs.trash.checkpoint.interval` 为 `0` 或大于 `fs.trash.interval` 时使用 `fs.trash.interval` 作为实际检查周期，因此实际检查周期为 7320 分钟，约 5 天。实际值以集群 `hdfs-site.xml` 为准。
 
 删除文件时，不带 `-skipTrash` 的 `hadoop fs -rm` 会将文件移入 `/user/<用户名>/.Trash/Current/` 目录。回收站清理线程按检查周期运行，清理超过保留时间的旧检查点，并把 `Current` 中的内容移动到时间戳检查点目录。由于文件先进入 `Current` 等待下一次检查，再进入检查点等待清理，通常会保存约 5 到 10 天。带 `-skipTrash` 的删除操作直接释放空间，不经过回收站。
 
@@ -16,20 +16,20 @@
 
 ## 配置 HDFS 单目录文件数量
 
-`dfs.namenode.fs-limits.max-directory-items` 控制单个目录允许的文件和子目录数量上限，当前集群生效值为 `1048576`，使用 HDFS 默认值。目录内文件数量超过限制时，创建文件会失败。可以在 Master 或 Client 节点执行 `hdfs getconf -confKey dfs.namenode.fs-limits.max-directory-items` 确认当前配置值。需要调整时在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml`，修改后重启 Hadoop 服务生效。
+`dfs.namenode.fs-limits.max-directory-items` 控制单个目录允许的文件和子目录数量上限，HDFS 默认值为 `1048576`。目录内文件数量超过限制时，创建文件会失败。可以在 Master 或 Client 节点执行 `hdfs getconf -confKey dfs.namenode.fs-limits.max-directory-items` 确认集群实际配置值。需要调整时在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml`，修改后重启 Hadoop 服务生效。
 
 ## 网络不稳定时降低客户端异常概率
 
 网络波动时，可以适当增加客户端重试次数和连接超时时间。
 
-- `ipc.client.connect.max.retries.on.timeouts` 控制连接超时时的最大重试次数，当前配置值为 `45`。
-- `ipc.client.connect.timeout` 控制客户端连接超时时间，单位为毫秒，当前配置值为 `20000`。
+- `ipc.client.connect.max.retries.on.timeouts` 控制连接超时时的最大重试次数，常用配置值为 `45`。
+- `ipc.client.connect.timeout` 控制客户端连接超时时间，单位为毫秒，常用配置值为 `20000`。
 
 参数通过控制台**服务管理** > **参数配置**修改后重启 Hadoop 服务生效。
 
 ## 配置可容忍的磁盘坏卷
 
-`dfs.datanode.failed.volumes.tolerated` 表示 DataNode 允许的磁盘坏卷数量，当前配置值为 `0`。设置为大于 0 的值后，DataNode 在允许数量的磁盘卷故障时仍可继续服务，超过该数量后停止服务。应结合节点数据盘数量谨慎设置。
+`dfs.datanode.failed.volumes.tolerated` 表示 DataNode 允许的磁盘坏卷数量，默认值为 `0`。设置为大于 0 的值后，DataNode 在允许数量的磁盘卷故障时仍可继续服务，超过该数量后停止服务。应结合节点数据盘数量谨慎设置。
 
 ## 防止目录被误删
 

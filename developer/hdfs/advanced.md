@@ -26,57 +26,32 @@
 
 集群管理页面的**数据均衡**功能可以执行均衡，操作说明见[数据均衡](/uhadoop/guide/instance/balance)。控制台提供磁盘使用率和占用带宽两个参数。数据均衡会占用网络和磁盘资源，建议在业务低峰期执行。
 
-### 低使用率集群手动均衡
+### 手动执行均衡
 
 如果集群 HDFS 总容量较大而实际使用率较低，控制台“数据均衡”的磁盘使用率阈值最小为 5，可能无法触发数据均衡。例如总容量 1000TB、实际数据 40TB 时使用率约为 4%，新增 Core 节点后新节点上可能没有数据。
 
-此时在 Master 节点执行手动均衡脚本，将带宽设置为 300 MiB/s，磁盘使用率差值设置为 1%。
+此时在 Master 节点以 root 用户执行 umrAgent 中的 `balance.sh` 脚本。脚本接收均衡带宽和磁盘使用率差值阈值两个参数。
+
+```bash
+bash /home/hadoop/.versions/umrAgent/script/balance.sh <带宽> <阈值>
+```
+
+- 第一个参数为均衡带宽，单位为字节每秒。例如 `50000000` 约等于 50 MB/s，`314572800` 约等于 300 MiB/s。
+- 第二个参数为磁盘使用率差值阈值，单位为百分比。例如 `10` 表示各 DataNode 磁盘使用率差值小于 10% 时退出；低使用率集群可以设置为 `1`。
+
+低使用率集群的示例命令如下。
 
 ```bash
 bash /home/hadoop/.versions/umrAgent/script/balance.sh 314572800 1
 ```
 
-第一个参数为均衡带宽，单位为字节每秒，`314572800` 约等于 300 MiB/s；第二个参数为磁盘使用率差值阈值，单位为百分比。脚本会调用 `hdfs dfsadmin -setBalancerBandwidth` 设置带宽，并通过 `start-balancer.sh` 启动均衡。
+脚本会调用 `hdfs dfsadmin -setBalancerBandwidth` 设置带宽，并以 `-threshold` 和 `-idleiterations 10` 执行均衡。Balancer 日志位于 Master 节点的 `/var/log/hadoop-hdfs/` 目录，集群达到均衡条件时会输出 `The cluster is balanced. Exiting...`。
 
-如果需要中止均衡，执行以下命令。
+需要中止均衡时，在启动均衡的 Master 节点执行以下命令。
 
 ```bash
 bash /home/hadoop/sbin/stop-balancer.sh
 ```
-
-### 通过命令行执行
-
-执行以下命令查看 Balancer 参数帮助。
-
-```bash
-hdfs balancer -help
-```
-
-常用参数如下。
-
-| 参数 | 说明 |
-| --- | --- |
-| `-threshold <百分比>` | DataNode 磁盘使用率与集群平均使用率的差值阈值，小于阈值时停止均衡，默认 10 |
-| `-policy` | 均衡策略，可选 `datanode` 或 `blockpool` |
-| `-include`、`-exclude` | 只包含或排除指定 DataNode |
-| `-idleiterations <次数>` | 连续没有数据块可移动的迭代次数达到该值后退出 |
-| `-blockpools <列表>` | 只均衡指定 blockpool |
-
-使用 `/home/hadoop/sbin/start-balancer.sh` 或 `hdfs balancer` 启动均衡。例如以阈值 5 执行：
-
-```bash
-/home/hadoop/sbin/start-balancer.sh -threshold 5
-```
-
-或
-
-```bash
-hdfs balancer -threshold 5
-```
-
-集群达到均衡条件时会输出 `The cluster is balanced. Exiting...`。执行时可使用 `-idleiterations` 控制连续空闲迭代的退出条件。
-
-数据均衡一般包括获取 DataNode 磁盘使用情况、计算待迁移数据块、迁移数据块并更新元数据、循环执行直到满足阈值等步骤。出现集群已平衡、没有可移动的数据块、连续多次迭代未移动数据块、与 NameNode 通信异常或已有其他 Balancer 运行时，Balance 工具会退出。
 
 ### 均衡参数调优
 
@@ -89,7 +64,7 @@ hdfs balancer -threshold 5
 | `dfs.datanode.max.transfer.threads` | `8192` | DataNode 间传输数据块的最大线程数 |
 | `dfs.datanode.balance.max.concurrent.moves` | `100` | DataNode 上同时执行均衡移动的最大线程数 |
 
-通过控制台**服务管理** > **参数配置**修改 `hdfs-site.xml` 参数，修改后重启 Hadoop 服务生效。带宽和并发数设置过大时可能影响正常的 HDFS 读写和 YARN 任务执行。
+上述参数是 HDFS 的持久化均衡配置。`balance.sh` 会在每次执行时通过 `hdfs dfsadmin -setBalancerBandwidth` 设置本次均衡带宽。通过控制台**服务管理** > **参数配置**修改 `hdfs-site.xml` 参数后重启 Hadoop 服务生效。带宽和并发数设置过大时可能影响正常的 HDFS 读写和 YARN 任务执行。
 
 ## DFSAdmin 命令
 
@@ -137,7 +112,7 @@ hdfs dfsadmin -disallowSnapshot /tmp/demo
 
 ## Quotas 配额
 
-HDFS 支持为目录设置名称配额和空间配额。名称配额限制目录下的文件和目录数量，空间配额限制目录数据占用的空间，副本数计入空间配额。
+HDFS 支持为目录设置名称配额和空间配额，当前集群可以使用以下命令设置、查看和清除配额。名称配额限制目录树中的目录和文件条目数量，设置配额的目录本身也计入数量；空间配额限制目录数据占用的空间，副本数计入空间配额。
 
 ```bash
 hdfs dfsadmin -setQuota 100 /tmp/demo
@@ -146,6 +121,8 @@ hdfs dfs -count -q -h /tmp/demo
 hdfs dfsadmin -clrQuota /tmp/demo
 hdfs dfsadmin -clrSpaceQuota /tmp/demo
 ```
+
+`hdfs dfs -count -q -h` 输出中的前四列依次为名称配额、剩余名称配额、空间配额和剩余空间配额。写入操作超过配额时会报 `The NameSpace quota ... is exceeded` 或 `The DiskSpace quota ... is exceeded`。设置和清除配额需要 HDFS 超级用户权限。
 
 ## 下线 DataNode
 
@@ -182,7 +159,7 @@ uhadoop-******-master2:8020 standby
 
 修改单个文件的副本数使用 `hadoop fs -setrep -w 2 <path>`，命令用法见[HDFS 基础使用](/uhadoop/developer/hdfs/basic)。递归调整目录下所有文件时使用 `hdfs dfs -setrep -R -w 2 /data`，其中 `-R` 表示递归处理子目录，`-w` 表示等待副本复制完成后再返回。示例路径请替换为实际目录。
 
-集群默认副本数为 3。降低副本数会减少数据占用的空间，也会降低数据冗余。
+集群默认副本数以 `dfs.replication` 配置为准，当前配置为 `2`。可以执行 `hdfs getconf -confKey dfs.replication` 查看。降低副本数会减少数据占用的空间，也会降低数据冗余。
 
 ## 相关页面
 

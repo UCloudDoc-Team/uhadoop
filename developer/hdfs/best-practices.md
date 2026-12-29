@@ -8,15 +8,15 @@
 
 ## 配置回收站
 
-HDFS 默认开启回收站，`fs.trash.interval=7320`，单位为分钟，约 5 天。`fs.trash.checkpoint.interval` 是检查周期，默认值等于 `fs.trash.interval`。
+当前集群在 `hdfs-site.xml` 中配置了 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval`，查询值为 `0`。Hadoop 在 `fs.trash.checkpoint.interval` 为 `0` 或大于 `fs.trash.interval` 时使用 `fs.trash.interval` 作为实际检查周期，因此当前集群的实际检查周期为 7320 分钟，约 5 天。
 
-删除文件时，不带 `-skipTrash` 的 `hadoop fs -rm` 会将文件移入 `.Trash` 目录。文件按 `yyMMddHHmm` 形式生成检查点，检查周期和保留时间都为 7320 分钟时，文件通常会在 5 到 10 天后被清理。带 `-skipTrash` 的删除操作直接释放空间，不经过回收站。
+删除文件时，不带 `-skipTrash` 的 `hadoop fs -rm` 会将文件移入 `/user/<用户名>/.Trash/Current/` 目录。回收站清理线程按检查周期运行，清理超过保留时间的旧检查点，并把 `Current` 中的内容移动到时间戳检查点目录。由于文件先进入 `Current` 等待下一次检查，再进入检查点等待清理，通常会保存约 5 到 10 天。带 `-skipTrash` 的删除操作直接释放空间，不经过回收站。
 
-需要调整保留时间或检查周期时，在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml` 的 `fs.trash.interval` 和 `fs.trash.checkpoint.interval`，修改后重启 Hadoop 服务生效。回收站占用空间和清理的更多说明见[HDFS 常见问题](/uhadoop/developer/hdfs/faq)，删除命令见[HDFS 基础使用](/uhadoop/developer/hdfs/basic)。
+需要调整回收站参数时，在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml` 的 `fs.trash.interval` 和 `fs.trash.checkpoint.interval`，修改后重启 Hadoop 服务生效。回收站占用空间和清理的更多说明见[HDFS 常见问题](/uhadoop/developer/hdfs/faq)，删除命令见[HDFS 基础使用](/uhadoop/developer/hdfs/basic)。
 
 ## 配置 HDFS 单目录文件数量
 
-`dfs.namenode.fs-limits.max-directory-items` 控制单个目录允许的文件和子目录数量上限，当前集群配置值为 `1048576`。目录内文件数量超过限制时，创建文件会失败。需要调整时在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml`，修改后重启 Hadoop 服务生效。
+`dfs.namenode.fs-limits.max-directory-items` 控制单个目录允许的文件和子目录数量上限，当前集群生效值为 `1048576`，使用 HDFS 默认值。目录内文件数量超过限制时，创建文件会失败。可以在 Master 或 Client 节点执行 `hdfs getconf -confKey dfs.namenode.fs-limits.max-directory-items` 确认当前配置值。需要调整时在控制台**服务管理** > **参数配置**中修改 `hdfs-site.xml`，修改后重启 Hadoop 服务生效。
 
 ## 网络不稳定时降低客户端异常概率
 
@@ -37,7 +37,7 @@ HDFS 默认开启回收站，`fs.trash.interval=7320`，单位为分钟，约 5 
 
 ## 使用 Balancer 进行容量均衡
 
-新增或扩容 Core 节点后需要执行数据均衡。控制台的**数据均衡**功能和命令行 Balance 参数、阈值及带宽调优见[HDFS 高阶使用](/uhadoop/developer/hdfs/advanced)。集群使用率低于控制台最小阈值 5% 时，可按高阶使用中的 `balance.sh` 脚本手动设置带宽和 1% 阈值执行均衡。数据均衡会占用网络和磁盘资源，建议在业务低峰期执行。
+新增或扩容 Core 节点后需要执行数据均衡。控制台的**数据均衡**功能和命令行 Balance 参数、阈值及带宽调优见[HDFS 高阶使用](/uhadoop/developer/hdfs/advanced)。集群使用率低于控制台最小阈值 5% 时，可使用 umrAgent 中的 `balance.sh` 脚本手动设置带宽和 1% 阈值执行均衡。数据均衡会占用网络和磁盘资源，建议在业务低峰期执行。
 
 ## 读写注意事项
 

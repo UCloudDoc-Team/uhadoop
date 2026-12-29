@@ -12,7 +12,7 @@ UHadoop 的 Master 配置为 HA，NameNode 有两个，同一时刻一个为 Act
 
 ## HDFS 实际可用空间为什么比配置的小
 
-HDFS 不会固定按磁盘容量的 90% 分配空间。DataNode 的 `Configured Capacity` 等于 `dfs.datanode.data.dir` 所在磁盘容量减去 `dfs.datanode.du.reserved`。以实际验证的集群为例，Core 节点的 `/data` 数据盘容量为 200G，`dfs.datanode.du.reserved` 在不同节点为 10 MiB 或 60 MiB，单节点 `Configured Capacity` 约为 196.6 GiB，接近磁盘总容量。
+HDFS 不会固定按磁盘容量的 90% 分配空间。DataNode 的 `Configured Capacity` 等于 `dfs.datanode.data.dir` 所在磁盘容量减去 `dfs.datanode.du.reserved`。当前集群 Core 节点的 `/data` 数据盘约 197G，未额外配置 `dfs.datanode.du.reserved`（取值为 `0`），`hdfs dfsadmin -report` 中单节点 `Configured Capacity` 约为 196.62 GB，接近磁盘总容量。
 
 节点上的 `/data` 还存放 NodeManager 的本地目录、Core1 的 ZooKeeper 和 JournalNode 数据，文件系统本身也有保留空间，因此 `hdfs dfsadmin -report` 中的 `DFS Remaining` 会小于 `Configured Capacity`。可以在节点上执行以下命令确认实际值：
 
@@ -25,9 +25,9 @@ hdfs dfsadmin -report
 
 ## 回收站占用大量空间且文件未正常清理，如何清理
 
-`.Trash` 目录默认每 5 天检查一次。目录下超过 5 天的文件会被删除，未超过 5 天的文件会放到类似 `/.Trash/yyMMddHHmm` 的目录中，等待下一个 5 天检查周期后再删除。因此 `.Trash` 中的文件会保存 5 到 10 天。
+当前集群 `fs.trash.interval=7320`，单位为分钟，约 5 天；未显式配置 `fs.trash.checkpoint.interval`，查询值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期。当前 NameNode 日志显示 `Deletion interval = 7320 minutes, Emptier interval = 7320 minutes`，即实际每 5 天执行一次回收站检查。
 
-可以通过 `fs.trash.interval` 修改文件保存时间，通过 `fs.trash.checkpoint.interval` 修改检查时间，后者的默认值等于 `fs.trash.interval`。修改方法和清理说明见[HDFS 最佳实践](/uhadoop/developer/hdfs/best-practices)。
+删除文件时先移动到 `/user/<用户名>/.Trash/Current/`；回收站清理线程运行时会清理超过保留时间的旧检查点，并把 `Current` 中的内容移动到以时间戳命名的检查点目录。因此文件通常保存约 5 到 10 天。可以通过 `fs.trash.interval` 修改保留时间，通过 `fs.trash.checkpoint.interval` 修改检查周期。修改方法和清理说明见[HDFS 最佳实践](/uhadoop/developer/hdfs/best-practices)。
 
 ## LZO 找不到 Native 库
 
@@ -49,7 +49,7 @@ HDFS 支持多个客户端并发读取，也支持一个客户端写入时其他
 
 ## 添加 Core 节点后是否需要数据均衡
 
-添加节点成功后，后台会自动进行数据均衡。如果较长时间后数据仍不均衡，可以在控制台**数据均衡**页面提交请求，或在 Master 节点执行 `/home/hadoop/sbin/start-balancer.sh -threshold 10`。阈值和带宽配置见[HDFS 高阶使用](/uhadoop/developer/hdfs/advanced)。使用率较低的集群可按其中的 `balance.sh` 脚本手动调整带宽和阈值。
+添加节点成功后，后台会自动进行数据均衡。如果较长时间后数据仍不均衡，可以在控制台**数据均衡**页面提交请求，或在 Master 节点以 root 用户执行 umrAgent 中的 `balance.sh` 脚本，例如 `bash /home/hadoop/.versions/umrAgent/script/balance.sh 50000000 10`。脚本参数和低使用率集群的均衡方法见[HDFS 高阶使用](/uhadoop/developer/hdfs/advanced)。
 
 ## 相关页面
 

@@ -24,17 +24,16 @@ hbase的regionservers文件配置同理。
 
 ## Hadoop回收站占用大量空间，数据文件未正常清理，如何清理空间占用？
 
-".Trash" 的文件默认配置是按5天check一次的，如果 ".Trash"
-目录下的文件超过5天就会删除，如果没超过5天，这个文件会放到类似
-"/.Trash/yyMMddHHmm" 命名的文件中，然后等待5天做下一次检查，这些文件才会被删除，因此 ".Trash"
-文件会保存5-10天。
+当前集群 `fs.trash.interval=7320`，单位为分钟，约 5 天；`fs.trash.checkpoint.interval` 未显式配置，查询值为 `0`。该值为 `0` 或大于 `fs.trash.interval` 时，Hadoop 使用 `fs.trash.interval` 作为实际检查周期，当前集群实际每 5 天检查一次。
 
-可以更改以下2个参数更改保存与check时间：
+删除文件时先移动到 `/user/<用户名>/.Trash/Current/`；回收站清理线程运行时会清理超过保留时间的旧检查点，并把 `Current` 内容移动到时间戳检查点目录。因此文件通常保存约 5 到 10 天。
 
-|                              |                                    |
-| ---------------------------- | ---------------------------------- |
-| fs.trash.interval            | 文件保存时间                             |
-| fs.trash.checkpoint.interval | 文件check时间，默认等于 "fs.trash.interval" |
+可以修改以下参数调整回收站行为：
+
+| 参数 | 说明 |
+| --- | --- |
+| `fs.trash.interval` | 回收站文件保留时间，当前配置为 7320 分钟，约 5 天 |
+| `fs.trash.checkpoint.interval` | 回收站检查周期，当前未配置（值为 0）；为 0 或大于 `fs.trash.interval` 时实际使用 `fs.trash.interval` |
 
 ## Hadoop lzo找不到Native的库？
 
@@ -107,13 +106,13 @@ Scheduler：规整化因子通过参数yarn.scheduler.increment-allocation-mb和
 
 ![](/images/user/faqs-数据均衡.png)
 
-也可以在master节点提交均衡命令：
+也可以在 Master 节点以 root 用户执行 umrAgent 中的均衡脚本：
 
 ```
-/home/hadoop/sbin/start-balancer.sh -threshold 10
+bash /home/hadoop/.versions/umrAgent/script/balance.sh 50000000 10
 ```
 
-> threshold是判断集群是否平衡的目标参数。默认值为10。表示当集群中所有core节点的可用磁盘容量百分比的差距小于10时，退出数据均衡。
+> 第一个参数为均衡带宽，单位为字节每秒，`50000000` 约等于 50 MB/s；第二个参数为阈值，单位为百分比，默认值为 10，表示当集群中所有 core 节点的可用磁盘容量百分比差距小于 10% 时退出数据均衡。
 
 当前集群 `/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 配置为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
 

@@ -114,7 +114,7 @@ bash /home/hadoop/.versions/umrAgent/script/balance.sh 50000000 10
 
 > 第一个参数为均衡带宽，单位为字节每秒，`50000000` 约等于 50 MB/s；第二个参数为阈值，单位为百分比，默认值为 10，表示当集群中所有 core 节点的可用磁盘容量百分比差距小于 10% 时退出数据均衡。
 
-`/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 常见配置为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
+`/home/hadoop/conf/hdfs-site.xml` 中 `dfs.balance.bandwidthPerSec` 和 `dfs.datanode.balance.bandwidthPerSec` 默认值为 `100m`，约 100 MiB/s。需要在控制台服务管理的参数配置中修改带宽时，修改后重启 Hadoop 服务生效。
 
 > 注意：
   该值如果设置过大，可能会影响正常的 hdfs 读写和 yarn 任务执行。

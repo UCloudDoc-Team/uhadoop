@@ -55,16 +55,16 @@ bash /home/hadoop/sbin/stop-balancer.sh
 
 ### 均衡参数调优
 
-均衡带宽和并发度由 `hdfs-site.xml` 中的参数控制。常见配置如下，实际值以集群 `hdfs-site.xml` 为准。
+均衡带宽和并发度由 `hdfs-site.xml` 中的参数控制。默认配置如下，实际值以集群 `hdfs-site.xml` 为准。
 
-| 参数 | 常见配置值 | 说明 |
+| 参数 | 默认值 | 说明 |
 | --- | --- | --- |
 | `dfs.balance.bandwidthPerSec` | `100m` | 均衡带宽，约 100 MiB/s |
 | `dfs.datanode.balance.bandwidthPerSec` | `100m` | DataNode 参与均衡的带宽，约 100 MiB/s |
 | `dfs.datanode.max.transfer.threads` | `8192` | DataNode 间传输数据块的最大线程数 |
 | `dfs.datanode.balance.max.concurrent.moves` | `100` | DataNode 上同时执行均衡移动的最大线程数 |
 
-上述参数是 HDFS 的持久化均衡配置。`balance.sh` 会在每次执行时通过 `hdfs dfsadmin -setBalancerBandwidth` 设置本次均衡带宽。通过控制台**服务管理** > **参数配置**修改 `hdfs-site.xml` 参数后重启 Hadoop 服务生效。带宽和并发数设置过大时可能影响正常的 HDFS 读写和 YARN 任务执行。
+上述参数为 HDFS 默认均衡配置。`balance.sh` 会在每次执行时通过 `hdfs dfsadmin -setBalancerBandwidth` 设置本次均衡带宽。通过控制台**服务管理** > **参数配置**修改 `hdfs-site.xml` 参数后重启 Hadoop 服务生效。带宽和并发数设置过大时可能影响正常的 HDFS 读写和 YARN 任务执行。
 
 ## DFSAdmin 命令
 

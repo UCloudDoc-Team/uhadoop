@@ -2,6 +2,8 @@
 
 本文介绍 Hive 的 UDF 开发和 RegexSerDe 正则解析。命令以 `hadoop` 用户在 Master 或 Client 节点执行。
 
+`ADD JAR` 示例在 Hive CLI 中执行。通过 Beeline 或 HiveServer2 执行时，如果集群开启了权限控制，当前用户需要具备 `TEMPUDFADMIN` 权限，否则会提示 `Permission denied: user ... does not have [TEMPUDFADMIN] privilege`。
+
 ## 开发 UDF
 
 UDF 使用 Java 编写，类继承 `org.apache.hadoop.hive.ql.exec.UDF`，并实现 `evaluate` 方法。以下示例实现一个将字符串转为小写的 `UDFLower`。
@@ -93,7 +95,7 @@ SELECT * FROM logs;
 - [Hive概述](/uhadoop/developer/hive/overview)介绍组件结构和执行引擎。
 - [Hive 基础使用](/uhadoop/developer/hive/basic)介绍连接方式、SQL 操作和执行引擎切换。
 - [Hive 高阶使用](/uhadoop/developer/hive/advanced)介绍服务重启、参数配置和调优。
-- [Hive 最佳实践](/uhadoop/developer/hive/best-practices)介绍 HBase 外部表和引擎实践建议。
+- [Hive 最佳实践](/uhadoop/developer/hive/best-practices)介绍 HBase 外部表、表设计、数据湖表查询和引擎实践建议。
 - [Hive 常见问题](/uhadoop/developer/hive/faq)汇总常见问题。
 - [HBase 开发指南](/uhadoop/developer/hbasedev)介绍 HBase Shell 和开发操作。
 - [Hive FAQ](/uhadoop/user/hive)提供用户侧问题汇总。
